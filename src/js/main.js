@@ -300,4 +300,173 @@ document.addEventListener("DOMContentLoaded", () => {
       closeLegalModal();
     }
   });
+
+  // ==========================================
+  // 8. INTERACTIVE HERO BACKGROUND (SPOTLIGHT + PARTICLES + PARALLAX)
+  // ==========================================
+  const heroSection = document.getElementById("home");
+  const heroCanvas = document.getElementById("hero-canvas");
+  const heroGrid = document.getElementById("hero-grid");
+  const heroOrb1 = document.getElementById("hero-orb-1");
+  const heroOrb2 = document.getElementById("hero-orb-2");
+  const heroContent = document.getElementById("hero-content");
+
+  if (heroSection) {
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const mouse = { x: null, y: null, normX: 0, normY: 0 };
+
+    // Track mouse for CSS spotlight & orb parallax
+    heroSection.addEventListener("mousemove", (e) => {
+      const rect = heroSection.getBoundingClientRect();
+      const relX = e.clientX - rect.left;
+      const relY = e.clientY - rect.top;
+      mouse.x = relX;
+      mouse.y = relY;
+      mouse.normX = (relX / rect.width - 0.5) * 2;
+      mouse.normY = (relY / rect.height - 0.5) * 2;
+
+      heroSection.style.setProperty("--mouse-x", `${relX}px`);
+      heroSection.style.setProperty("--mouse-y", `${relY}px`);
+    }, { passive: true });
+
+    heroSection.addEventListener("mouseleave", () => {
+      mouse.x = null;
+      mouse.y = null;
+      mouse.normX = 0;
+      mouse.normY = 0;
+    });
+
+    // Scroll Parallax for Hero background & content
+    let scrollTicking = false;
+    function updateHeroParallax() {
+      scrollTicking = false;
+      const scrollY = window.scrollY || window.pageYOffset;
+      const heroHeight = heroSection.offsetHeight || window.innerHeight;
+      if (scrollY <= heroHeight) {
+        const progress = scrollY / heroHeight;
+        if (heroGrid) {
+          heroGrid.style.transform = `translate3d(0, ${scrollY * 0.25}px, 0)`;
+        }
+        if (heroOrb1) {
+          heroOrb1.style.transform = `translate3d(${mouse.normX * 20}px, ${scrollY * 0.3 + mouse.normY * 20}px, 0)`;
+        }
+        if (heroOrb2) {
+          heroOrb2.style.transform = `translate3d(${mouse.normX * -24}px, ${scrollY * 0.2 + mouse.normY * -24}px, 0)`;
+        }
+        if (heroContent && !prefersReducedMotion) {
+          heroContent.style.transform = `translate3d(0, ${scrollY * 0.15}px, 0)`;
+          heroContent.style.opacity = `${Math.max(0, 1 - progress * 1.15)}`;
+        }
+      }
+    }
+
+    window.addEventListener("scroll", () => {
+      if (!scrollTicking) {
+        scrollTicking = true;
+        requestAnimationFrame(updateHeroParallax);
+      }
+    }, { passive: true });
+
+    // Interactive Particle Network Canvas
+    if (heroCanvas) {
+      const ctx = heroCanvas.getContext("2d");
+      let width = 0;
+      let height = 0;
+      let particles = [];
+      let animationId = null;
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = heroSection.clientWidth;
+        height = heroSection.clientHeight;
+        heroCanvas.width = width * dpr;
+        heroCanvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        initParticles();
+      }
+
+      function initParticles() {
+        const count = width < 640 ? 28 : 58;
+        particles = [];
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: (Math.random() - 0.5) * 0.45,
+            vy: (Math.random() - 0.5) * 0.45,
+            radius: Math.random() * 1.8 + 1,
+          });
+        }
+      }
+
+      function drawParticles() {
+        ctx.clearRect(0, 0, width, height);
+        const scrollShift = (window.scrollY || 0) * 0.12;
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          if (!prefersReducedMotion) {
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.x < 0 || p.x > width) p.vx *= -1;
+            if (p.y < 0 || p.y > height) p.vy *= -1;
+          }
+
+          const drawY = (p.y - scrollShift % height + height) % height;
+
+          // Draw node
+          ctx.beginPath();
+          ctx.arc(p.x, drawY, p.radius, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(96, 165, 250, 0.55)";
+          ctx.fill();
+
+          // Connect nearby particles
+          for (let j = i + 1; j < particles.length; j++) {
+            const p2 = particles[j];
+            const drawY2 = (p2.y - scrollShift % height + height) % height;
+            const dx = p.x - p2.x;
+            const dy = drawY - drawY2;
+            const dist = Math.hypot(dx, dy);
+
+            if (dist < 130) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, drawY);
+              ctx.lineTo(p2.x, drawY2);
+              ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - dist / 130) * 0.22})`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+
+          // Connect to mouse cursor
+          if (mouse.x !== null && mouse.y !== null) {
+            const dxm = p.x - mouse.x;
+            const dym = drawY - mouse.y;
+            const distMouse = Math.hypot(dxm, dym);
+            if (distMouse < 165) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, drawY);
+              ctx.lineTo(mouse.x, mouse.y);
+              ctx.strokeStyle = `rgba(125, 211, 252, ${(1 - distMouse / 165) * 0.48})`;
+              ctx.lineWidth = 1.2;
+              ctx.stroke();
+            }
+          }
+        }
+
+        if (!prefersReducedMotion) {
+          animationId = requestAnimationFrame(drawParticles);
+        }
+      }
+
+      resizeCanvas();
+      drawParticles();
+
+      window.addEventListener("resize", () => {
+        if (animationId) cancelAnimationFrame(animationId);
+        resizeCanvas();
+        drawParticles();
+      });
+    }
+  }
 });
