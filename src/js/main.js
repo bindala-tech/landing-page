@@ -469,4 +469,55 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
   }
+
+  // ==========================================
+  // 9. SMOOTH INERTIA SCROLL (LENIS)
+  // ==========================================
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (typeof Lenis !== "undefined" && !reducedMotion) {
+    const lenis = new Lenis({
+      duration: 1.15,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      wheelMultiplier: 1,
+      touchMultiplier: 1.5,
+    });
+
+    function raf(time) {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    }
+    requestAnimationFrame(raf);
+
+    // Smooth anchor navigation with navbar offset
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+      anchor.addEventListener("click", (e) => {
+        const href = anchor.getAttribute("href");
+        if (!href || href === "#") return;
+        const target = document.querySelector(href);
+        if (target) {
+          e.preventDefault();
+          lenis.scrollTo(target, { offset: -72 });
+        }
+      });
+    });
+
+    // Pause background scroll when legal modal opens/closes
+    [openTermsBtn, btnTermsBottom, openPrivacyBtn, btnPrivacyBottom].forEach((btn) => {
+      if (btn) btn.addEventListener("click", () => lenis.stop());
+    });
+    [closeLegalModalBtn, btnCloseLegalAction].forEach((btn) => {
+      if (btn) btn.addEventListener("click", () => lenis.start());
+    });
+    if (legalModal) {
+      legalModal.addEventListener("click", (e) => {
+        if (e.target === legalModal) lenis.start();
+      });
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && legalModal && !legalModal.classList.contains("hidden")) {
+        lenis.start();
+      }
+    });
+  }
 });
