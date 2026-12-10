@@ -1,8 +1,5 @@
 @import "tailwindcss";
 
-/* Pasang Font Google di paling atas */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap');
-
 @theme {
   /* Di v4, kustomisasi langsung di dalam blok @theme */
   --font-sans: "Inter", sans-serif;

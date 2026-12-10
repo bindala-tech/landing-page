@@ -216,7 +216,7 @@ document.addEventListener("DOMContentLoaded", () => {
       );
 
       // Open WhatsApp with prefilled message
-      window.open(`https://wa.me/62882006438151?text=${waText}`, "_blank");
+      window.open(`https://wa.me/62882006438151?text=${waText}`, "_blank", "noopener,noreferrer");
     });
   }
 
