@@ -1,3 +1,4 @@
 node_modules
 *.log
 Git.log
+anti_slop

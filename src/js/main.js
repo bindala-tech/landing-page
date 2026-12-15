@@ -4,9 +4,7 @@
  */
 
 document.addEventListener("DOMContentLoaded", () => {
-  // ==========================================
-  // 1. MOBILE SIDEBAR / DRAWER NAVIGATION
-  // ==========================================
+  // Mobile sidebar navigation
   const hamburgerBtn = document.getElementById("hamburger-btn");
   const closeBtn = document.getElementById("close-btn");
   const sidebar = document.getElementById("sidebar");
@@ -47,9 +45,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // ==========================================
-  // 2. SCROLL PROGRESS BAR
-  // ==========================================
+  // Scroll progress bar
   const scrollProgressBar = document.getElementById("scroll-progress");
 
   function updateScrollProgress() {
@@ -60,9 +56,7 @@ document.addEventListener("DOMContentLoaded", () => {
     scrollProgressBar.style.width = `${Math.min(100, Math.max(0, scrollPercent))}%`;
   }
 
-  // ==========================================
-  // 3. BACK TO TOP & FLOATING MOBILE CTA
-  // ==========================================
+  // Back to top and floating mobile CTA
   const backToTopBtn = document.getElementById("back-to-top");
   const mobileFloatingCta = document.getElementById("mobile-floating-cta");
   const contactSection = document.getElementById("contact");
@@ -116,9 +110,7 @@ document.addEventListener("DOMContentLoaded", () => {
   updateScrollProgress();
   handleFloatingElements();
 
-  // ==========================================
-  // 4. SCROLL REVEAL ANIMATIONS (IntersectionObserver)
-  // ==========================================
+  // Scroll reveal animations
   const revealElements = document.querySelectorAll(".reveal, .reveal-left, .reveal-right, .reveal-scale");
 
   if ("IntersectionObserver" in window) {
@@ -145,9 +137,7 @@ document.addEventListener("DOMContentLoaded", () => {
     revealElements.forEach((el) => el.classList.add("is-visible"));
   }
 
-  // ==========================================
-  // 5. ACTIVE NAVIGATION LINK ON SCROLL
-  // ==========================================
+  // Active navigation link on scroll
   const sections = document.querySelectorAll("section[id]");
   const navLinks = document.querySelectorAll("nav a[href^='#']");
 
@@ -175,9 +165,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   window.addEventListener("scroll", updateActiveNavLink, { passive: true });
 
-  // ==========================================
-  // 6. FAQ ACCORDION INTERACTION
-  // ==========================================
+  // FAQ accordion (one open item at a time)
   const faqItems = document.querySelectorAll(".faq-item");
   faqItems.forEach((item) => {
     item.addEventListener("toggle", () => {
@@ -191,9 +179,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // ==========================================
-  // 7. CONTACT FORM INTERACTION (WhatsApp Connect)
-  // ==========================================
+  // Contact form submission via WhatsApp
   const contactForm = document.getElementById("contact-form");
   if (contactForm) {
     contactForm.addEventListener("submit", (e) => {
@@ -220,9 +206,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // ==========================================
-  // 8. LEGAL MODAL (Terms & Privacy Policy)
-  // ==========================================
+  // Legal modal (Terms & Privacy Policy)
   const legalModal = document.getElementById("legal-modal");
   const openTermsBtn = document.getElementById("open-terms-btn");
   const openPrivacyBtn = document.getElementById("open-privacy-btn");
@@ -301,9 +285,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // ==========================================
-  // 8. INTERACTIVE HERO BACKGROUND (SPOTLIGHT + PARTICLES + PARALLAX)
-  // ==========================================
+  // Interactive hero background (spotlight, particles, parallax)
   const heroSection = document.getElementById("home");
   const heroCanvas = document.getElementById("hero-canvas");
   const heroGrid = document.getElementById("hero-grid");
@@ -470,9 +452,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // ==========================================
-  // 9. SMOOTH INERTIA SCROLL (LENIS)
-  // ==========================================
+  // Smooth inertia scroll (Lenis)
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (typeof Lenis !== "undefined" && !reducedMotion) {
     const lenis = new Lenis({
